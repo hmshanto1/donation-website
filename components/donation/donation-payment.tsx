@@ -23,7 +23,6 @@ import type {
   Locale,
 } from "@/lib/i18n";
 import type { DonationFrequency } from "@/lib/sample-data";
-import { getMonthlyAuthorizationText } from "@/lib/monthly-authorization";
 
 const paymentLabels = {
   en: {
@@ -38,6 +37,9 @@ const paymentLabels = {
 
     pay:
       "Donate",
+
+    perMonth:
+      "/month",
 
     processing:
       "Processing payment...",
@@ -65,6 +67,9 @@ const paymentLabels = {
     pay:
       "Faire un don",
 
+    perMonth:
+      "/mois",
+
     processing:
       "Traitement du paiement...",
 
@@ -90,6 +95,9 @@ const paymentLabels = {
 
     pay:
       "Spenden",
+
+    perMonth:
+      "/Monat",
 
     processing:
       "Zahlung wird verarbeitet...",
@@ -117,6 +125,9 @@ const paymentLabels = {
     pay:
       "Donar",
 
+    perMonth:
+      "/mes",
+
     processing:
       "Procesando el pago...",
 
@@ -142,6 +153,9 @@ const paymentLabels = {
 
     pay:
       "تبرع",
+
+    perMonth:
+      " شهريًا",
 
     processing:
       "جارٍ معالجة الدفع...",
@@ -539,11 +553,6 @@ function PaymentForm({
           </p>
         )}
 
-        {frequency === "monthly" && (
-          <p className="mt-3 text-[12px] leading-5 text-[#56675e]">
-            {getMonthlyAuthorizationText(locale, amountLabel)}
-          </p>
-        )}
 
         <button
           type="submit"
@@ -574,7 +583,9 @@ function PaymentForm({
         >
           {isSubmitting
             ? labels.processing
-            : `${labels.pay} ${amountLabel}`}
+            : // Stripe's reuse-agreement text is hidden on monthly
+              // donations, so the button states the monthly charge.
+              `${labels.pay} ${amountLabel}${frequency === "monthly" ? labels.perMonth : ""}`}
         </button>
 
         <p

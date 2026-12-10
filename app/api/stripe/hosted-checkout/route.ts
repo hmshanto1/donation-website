@@ -1,5 +1,4 @@
-import { getMonthlyAuthorizationText, hiddenPaymentMethodReuseAgreement } from "@/lib/monthly-authorization";
-import { formatMoney } from "@/lib/money";
+import { hiddenPaymentMethodReuseAgreement } from "@/lib/monthly-authorization";
 import {
   NextResponse,
 } from "next/server";
@@ -723,16 +722,6 @@ export async function POST(
                     metadata,
                   },
                 ...hiddenPaymentMethodReuseAgreement,
-                // Stripe's reuse agreement is hidden, so hosted Checkout shows the
-                // site's own monthly authorization above the Pay button instead.
-                custom_text: {
-                  submit: {
-                    message: getMonthlyAuthorizationText(
-                      siteLocale,
-                      formatMoney(totalAmountCents, siteCurrency, siteLocale),
-                    ),
-                  },
-                },
               }
             : {}),
         };

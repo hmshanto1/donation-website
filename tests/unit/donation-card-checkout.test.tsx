@@ -47,21 +47,21 @@ describe("card payment email confirmation", () => {
 
     // Opening the preloaded form must show the updated fee-inclusive total.
     rerender(<DonationPayment {...props} frequency="monthly" amountLabel="£28.50" />);
-    expect(screen.getByText("You authorize a monthly donation of £28.50 until canceled. Cancel anytime.")).toBeVisible();
-    expect(screen.queryByText(/monthly donation of \$25/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Donate £28.50" })).toBeEnabled();
+    expect(screen.queryByText(/You authorize a monthly donation/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /\$25/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Donate £28.50/month" })).toBeEnabled();
 
     rerender(<DonationPayment {...props} frequency="one_time" amountLabel="£28.50" />);
     expect(screen.getByTestId("card-fields")).toHaveAttribute("data-card-terms", "auto");
-    expect(screen.queryByText(/You authorize a monthly donation/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Donate £28.50" })).toBeEnabled();
     expect(stripe.confirm).not.toHaveBeenCalled();
   });
 
-  it.each(locales)("renders the monthly authorization in %s with the correct text direction", (locale) => {
+  it.each(locales)("states the monthly charge on the %s pay button with the correct text direction", (locale) => {
     const { container } = render(<DonationPayment clientSecret="unit_secret" frequency="monthly" locale={locale} email="donor@example.com" amountLabel="€30.50" onBack={vi.fn()} />);
-    const authorization = screen.getByText(/€30.50/, { selector: "p" });
-    expect(authorization).toBeVisible();
-    expect(authorization).not.toHaveTextContent("{amount}");
+    const button = screen.getByRole("button", { name: /€30\.50/ });
+    expect(button).toBeVisible();
+    expect(button.textContent).toMatch(/€30\.50.+/);
     expect(container.querySelector("section")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
     expect(screen.getByTestId("card-fields")).toHaveAttribute("data-card-terms", "never");
   });
@@ -128,12 +128,10 @@ describe.each(["/akram-shake-2", "/help-mango-seller", "/help-mango-seller-1", "
     expect(screen.getByRole("heading", { name: "Payment" })).toBeVisible();
     const checkout = JSON.parse(String(vi.mocked(fetch).mock.calls.find(([url]) => url === "/api/stripe/checkout")?.[1]?.body));
     expect(screen.getByTestId("card-fields")).toHaveAttribute("data-card-terms", checkout.frequency === "monthly" ? "never" : "auto");
-    if (checkout.frequency === "monthly") {
-      expect(screen.getByText(/You authorize a monthly donation/)).toBeVisible();
-    } else {
-      expect(screen.queryByText(/You authorize a monthly donation/)).not.toBeInTheDocument();
-    }
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /^Donate / })); });
+    expect(screen.queryByText(/You authorize a monthly donation/)).not.toBeInTheDocument();
+    const donate = screen.getByRole("button", { name: /^Donate / });
+    expect(donate.textContent?.endsWith("/month")).toBe(checkout.frequency === "monthly");
+    await act(async () => { fireEvent.click(donate); });
     expect(stripe.confirm).toHaveBeenCalledExactlyOnceWith({ email: "donor@example.com" });
   }
 

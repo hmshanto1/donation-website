@@ -47,3 +47,27 @@ deployment, start one monthly donation with each method and stop before
 paying. Check two things:
 - Stripe's sentence is gone.
 - The site's monthly sentence is visible.
+
+## Follow-up: no separate authorization sentence (same day)
+
+The owner did not want any extra sentence on monthly donations. They pointed
+to another donation page that states the frequency in its heading ("You donate
+৳4,354 BDT/month") instead.
+
+- The "You authorize a monthly donation…" sentence is removed from all three
+  places: the card form, the area under the wallet buttons, and the hosted
+  Checkout `custom_text`.
+- Stripe's reuse agreement stays hidden.
+- Donors still see the monthly frequency:
+  - The amount step shows "Total per month" on the same screen as the Apple
+    Pay / Google Pay buttons. This was checked on production with Monthly
+    selected.
+  - The card pay button now reads "Donate {amount}/month" (`/mois`, `/Monat`,
+    `/mes`, `شهريًا`).
+  - Hosted Checkout prints the per-month price itself.
+- `lib/monthly-authorization.ts` keeps only the hidden-agreement setting.
+  Its comment asks to keep these labels when the form changes.
+
+Tests were updated in `donation-card-checkout.test.tsx` and
+`monthly-reuse-agreement.test.ts`. The full suite has the same 5 failures
+that fail on a clean `HEAD`. Type checking and lint pass.

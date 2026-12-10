@@ -106,7 +106,6 @@ import {
   DonationPayment,
 
 } from "./donation-payment";
-import { getMonthlyAuthorizationText } from "@/lib/monthly-authorization";
 
 
 
@@ -4418,13 +4417,6 @@ function resetCheckoutSession() {
 
 
 
-            {frequency === "monthly" && hasValidAmount && !expressLoading && expressAvailable && (
-              // Stripe's own reuse-agreement text is hidden on monthly
-              // sessions, so wallet donors see this authorization instead.
-              <p className="mt-2 text-center text-[12px] leading-5 text-[#56675e]">
-                {getMonthlyAuthorizationText(locale, formatMoney(total, currency, locale))}
-              </p>
-            )}
             <WalletDiagnostics />
 
             {showDivider &&

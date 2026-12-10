@@ -10,8 +10,6 @@ vi.mock("@/lib/donation-attempt", () => ({ saveDonationAttempt: mocks.attempt })
 import { POST as cardCheckout } from "@/app/api/stripe/checkout/route";
 import { POST as walletCheckout } from "@/app/api/stripe/express-checkout/route";
 import { POST as hostedCheckout } from "@/app/api/stripe/hosted-checkout/route";
-import { getMonthlyAuthorizationText } from "@/lib/monthly-authorization";
-import { locales } from "@/lib/i18n";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -48,13 +46,9 @@ describe.each([
     const options = mocks.create.mock.calls[0][0];
     expect(options.mode).toBe("subscription");
     expect(options.consent_collection).toEqual(hidden);
-    if (name === "hosted") {
-      // Hosted Checkout has no site UI around it, so the authorization moves
-      // onto the Stripe page itself.
-      expect(options.custom_text.submit.message).toBe(
-        "You authorize a monthly donation of $25.00 until canceled. Cancel anytime.",
-      );
-    }
+    // No extra authorization sentence: the per-month price stays visible.
+    expect(options.custom_text).toBeUndefined();
+    expect(options.line_items[0].price_data.recurring).toEqual({ interval: "month" });
   });
 
   // Hosted Checkout only serves monthly-only pages, so it has no one-time case.
@@ -65,11 +59,5 @@ describe.each([
     expect(options.mode).toBe("payment");
     expect(options.consent_collection).toBeUndefined();
     expect(options.custom_text).toBeUndefined();
-  });
-});
-
-describe("monthly authorization text", () => {
-  it.each(locales)("names the amount for %s", (locale) => {
-    expect(getMonthlyAuthorizationText(locale, "AMOUNT")).toContain("AMOUNT");
   });
 });
